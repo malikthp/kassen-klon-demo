@@ -23,6 +23,21 @@
 
   function stateWithUi() { return Object.assign({}, S.state, { ui: ui }); }
 
+  function themeDark() { return document.documentElement.dataset.theme === "dark"; }
+  function themeIcon() { return themeDark() ? "☀" : "☾"; }
+  function themeButton() {
+    return '<button type="button" class="icon-btn theme-toggle" data-act="theme" title="' +
+      (themeDark() ? "Helles Design" : "Dunkles Design") + '" aria-label="Design wechseln">' + themeIcon() + '</button>';
+  }
+  function applyTheme(next) {
+    document.documentElement.dataset.theme = next;
+    try { localStorage.setItem("kassen-theme", next); } catch (e) { /* ohne Speicher */ }
+    U.$$('[data-act="theme"]').forEach((btn) => {
+      btn.textContent = next === "dark" ? "☀" : "☾";
+      btn.title = next === "dark" ? "Helles Design" : "Dunkles Design";
+    });
+  }
+
   function seedDemo() {
     const s = S.state;
     if (s.settings.demoSeeded) return;
@@ -69,7 +84,7 @@
 
   function loginHtml() {
     return '<div class="login-wrap"><form class="login-card" id="loginForm">' +
-      '<div class="logo"><span class="logo-mark">K</span><div><strong>Kasse</strong><small>Demo · lokal</small></div></div>' +
+      '<div class="logo"><span class="logo-mark">K</span><div><strong>Kasse</strong><small>Demo · lokal</small></div>' + themeButton() + '</div>' +
       '<h1>Willkommen zurück</h1><p class="muted">Melde dich mit einem Demo-Konto an.</p>' +
       '<label class="field"><span>Name</span><input id="loginName" autocomplete="username" required></label>' +
       '<label class="field"><span>PIN</span><input id="loginPin" type="password" inputmode="numeric" autocomplete="current-password" required></label>' +
@@ -114,7 +129,7 @@
       '<nav class="nav">' + nav + '</nav>' +
       '<div class="top-right"><span class="user-pill">' + U.esc(user.name) + '</span>' +
       '<span class="shift-pill ' + (shift ? "on" : "") + '">' + (shift ? "Schicht aktiv" : "Keine Schicht") + '</span>' +
-      '<button type="button" class="icon-btn" data-act="logout" title="Abmelden">↪</button></div></header>';
+      '<button type="button" class="icon-btn" data-act="logout" title="Abmelden">↪</button>' + themeButton() + '</div></header>';
   }
 
   function viewHtml() {
@@ -292,6 +307,9 @@
         ui.query = "";
         if (id === "bestellen") ui.view = "karte";
         render();
+        break;
+      case "theme":
+        applyTheme(themeDark() ? "light" : "dark");
         break;
       case "logout":
         S.logout(); ui.view = "start"; ui.billId = null; render();
