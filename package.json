@@ -1,0 +1,9 @@
+{
+  "name": "kassen-klon",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Eigenständiger Kassen-Demo-Klon, inspiriert von öffentlich beschriebenen Funktionen",
+  "scripts": {
+    "test": "node --test test/"
+  }
+}
