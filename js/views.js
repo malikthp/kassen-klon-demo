@@ -98,6 +98,7 @@
   function order(state, billId) {
     const b = S.bill(billId);
     if (!b) return '<section class="view">' + empty("Rechnung nicht gefunden", "Bitte einen Tisch auswählen.") + '</section>';
+    const cust = b.customerId ? state.customers.find((c) => c.id === b.customerId) : null;
     const t = C.billTotals(b);
     const cats = [];
     state.menu.forEach((m) => { if (cats.indexOf(m.category) === -1) cats.push(m.category); });
@@ -124,12 +125,14 @@
             '<span>' + icon(m.station) + ' <strong>' + U.esc(m.name) + '</strong></span><b>' + U.money(m.price) + '</b></button>').join("") +
         '</div></div>' +
         '<aside class="card cart"><div class="card-head"><h2>Rechnung</h2><span class="muted">' + U.esc(b.waiter) + ' · ' + b.guests + ' Gäste</span></div>' +
+          (cust ? '<div class="assigned">Kunde: <strong>' + U.esc(cust.name) + '</strong>' + (cust.phone ? ' · ' + U.esc(cust.phone) : '') + '</div>' : '') +
           '<div class="lines">' + lines + '</div>' +
           '<div class="sums">' + row("Zwischensumme", U.money(t.subtotal)) +
             (t.discount ? row("Rabatt " + t.discountPct + " %", "−" + U.money(t.discount)) : "") +
             (t.tip ? row("Trinkgeld", U.money(t.tip)) : "") +
             row("Gesamt", U.money(t.total), "total") + '</div>' +
           '<div class="cart-actions">' +
+            '<button type="button" class="btn" data-act="link-customer" data-id="' + U.esc(b.id) + '">' + (cust ? "Kunde: " + U.esc(cust.name) : "Kunde wählen") + '</button>' +
             '<button type="button" class="btn" data-act="discount" data-id="' + U.esc(b.id) + '">Rabatt</button>' +
             '<button type="button" class="btn" data-act="move" data-id="' + U.esc(b.id) + '">Umbuchen</button>' +
             '<button type="button" class="btn danger" data-act="void" data-id="' + U.esc(b.id) + '">Storno</button>' +
@@ -184,11 +187,12 @@
     return '<section class="view">' +
       '<div class="page-title"><h1>Kunden</h1><button type="button" class="btn primary" data-act="new-customer">Kunde anlegen</button></div>' +
       '<div class="card">' + (state.customers.length ?
-        '<table class="table"><thead><tr><th>Name</th><th>Telefon</th><th class="num">Besuche</th><th class="num">Umsatz</th></tr></thead><tbody>' +
+        '<table class="table"><thead><tr><th>Name</th><th>Telefon</th><th class="num">Besuche</th><th class="num">Umsatz</th><th></th></tr></thead><tbody>' +
         state.customers.map((c) => {
           const list = paid.filter((b) => b.customerId === c.id);
           return '<tr><td><strong>' + U.esc(c.name) + '</strong><div class="muted small">' + U.esc(c.note || "") + '</div></td><td>' + U.esc(c.phone || "–") + '</td>' +
-            '<td class="num">' + list.length + '</td><td class="num">' + U.money(list.reduce((s, b) => s + C.billTotals(b).net, 0)) + '</td></tr>';
+            '<td class="num">' + list.length + '</td><td class="num">' + U.money(list.reduce((s, b) => s + C.billTotals(b).net, 0)) + '</td>' +
+            '<td class="tools"><button type="button" class="btn small primary" data-act="order-for-customer" data-id="' + U.esc(c.id) + '">Bestellen</button></td></tr>';
         }).join("") + '</tbody></table>' : empty("Noch keine Kunden", "Über „Kunde anlegen“ den ersten Eintrag erstellen.")) + '</div>' +
     '</section>';
   }

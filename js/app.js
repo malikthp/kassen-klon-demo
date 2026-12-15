@@ -386,6 +386,51 @@
         });
         break;
       }
+      case "link-customer": {
+        const bill = S.bill(id);
+        if (!bill) break;
+        const list = S.state.customers.map((c) =>
+          '<button type="button" class="move-row" data-pick-customer="' + U.esc(c.id) + '">' +
+            '<span><strong>' + U.esc(c.name) + '</strong><em>' + U.esc(c.phone || "Ohne Telefon") + '</em></span>' +
+            (bill.customerId === c.id ? '<em>✓ aktuell</em>' : '') + '</button>').join("");
+        U.modal({
+          title: "Kunde zuordnen · #" + bill.number,
+          body: '<div class="move-list">' + (list || '<p class="muted">Noch keine Kunden angelegt.</p>') +
+            '<button type="button" class="move-row" data-pick-customer=""><span><strong>Kein Kunde</strong></span></button></div>',
+          actions: '<button type="button" class="btn" data-close="1">Abbrechen</button>'
+        });
+        U.$$("#modalRoot [data-pick-customer]").forEach((btn) => btn.addEventListener("click", () => {
+          const picked = btn.getAttribute("data-pick-customer") || null;
+          S.linkCustomer(id, picked);
+          U.closeModal();
+          render();
+          U.toast(picked ? "Kunde zugeordnet." : "Zuordnung entfernt.", "ok");
+        }));
+        break;
+      }
+      case "order-for-customer": {
+        const cust = S.state.customers.find((c) => c.id === id);
+        if (!cust) break;
+        const free = S.state.tables.filter((t) => !S.openBillForTable(t.id));
+        if (!free.length) { U.toast("Kein freier Tisch verfügbar.", "error"); break; }
+        U.modal({
+          title: "Bestellung für " + cust.name,
+          body: '<p class="dialog-text">Tisch auswählen:</p><div class="move-list">' +
+            free.map((t) => '<button type="button" class="move-row" data-pick-table="' + U.esc(t.id) + '">' +
+              '<span><strong>' + U.esc(t.name) + '</strong><em>' + U.esc(t.zone) + ' · ' + t.seats + ' Plätze</em></span></button>').join("") + '</div>',
+          actions: '<button type="button" class="btn" data-close="1">Abbrechen</button>'
+        });
+        U.$$("#modalRoot [data-pick-table]").forEach((btn) => btn.addEventListener("click", () => {
+          const bill = S.openBill(btn.getAttribute("data-pick-table"), 2);
+          if (!bill) { U.closeModal(); U.toast("Tisch konnte nicht geöffnet werden.", "error"); return; }
+          S.linkCustomer(bill.id, cust.id);
+          U.closeModal();
+          ui.billId = bill.id; ui.view = "order"; ui.cat = "Alle"; ui.query = "";
+          render();
+          U.toast("Rechnung für " + cust.name + " geöffnet.", "ok");
+        }));
+        break;
+      }
       case "new-customer":
         U.modal({
           title: "Kunde anlegen",

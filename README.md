@@ -22,7 +22,7 @@ Demo-Konten (Name/PIN): Leitung 1234 · Kasse 1111 · Service 2222 · Küche 333
 - Schicht mit Wechselgeld, Z-Bericht und Kassensturz
 - Berichte: Umsatz pro Tag, Zahlungsarten, Top-Artikel, Bedienungen
 - Lager mit Mindestbestand und Wareneingang
-- Kunden mit Besuchshistorie
+- Kunden mit Besuchshistorie und direktem „Bestellen"-Button (Rechnung wird dem Kunden zugeordnet)
 - Einstellungen: Benutzer, Tische, Sicherung exportieren/importieren, Zurücksetzen
 
 ## Technik
